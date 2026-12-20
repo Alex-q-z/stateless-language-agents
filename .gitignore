@@ -1,0 +1,49 @@
+# Python environments and build output
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+
+# Local credentials
+.env
+.env.*
+.codex/
+.claude/
+auth.json
+.credentials.json
+*-auth.seed.json
+*-credentials.seed.json
+
+# Generated runs and isolated worker state
+runs/
+logs/
+*.log
+runtime/
+benchmarks/anthropic-takehome/workspaces*/
+benchmarks/frontier-swe/**/workspaces*/
+benchmarks/frontier-swe/**/workspace-*/
+benchmarks/frontier-swe/**/workspace/results*.json
+benchmarks/sol-execbench/**/workspaces*/
+benchmarks/frontier-cs/**/workspaces-*/
+benchmarks/sol-execbench/**/workspace/results*.json
+.cli-runtime/
+
+# Downloaded local assets and verifier fixtures
+.cache/
+.toolchains/
+benchmarks/frontier-swe/**/tasks/**/tests/
+
+# Pinned external baseline implementations and private launch state
+.deps/
+baselines/**/control/
+.ruff_cache/
+
+# Generated Structured-LWE task assets
+benchmarks/frontier-cs/lwe-structured-recovery/task/
+benchmarks/frontier-cs/lwe-structured-recovery/workspace/public/
+benchmarks/frontier-cs/lwe-structured-recovery/workspace/problem.md
+benchmarks/frontier-cs/lwe-structured-recovery/workspace/add_solution.py

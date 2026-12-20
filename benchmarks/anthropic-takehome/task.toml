@@ -1,0 +1,43 @@
+# Anthropic's original performance take-home: minimize simulated cycles.
+
+[run]
+# Paper protocol: W=3 workers, 3 local trials per worker per advisor epoch.
+# Override per run with --workers / --steps.
+workers = 3
+steps = 3
+iterations = 1000
+max_total_tokens = 1_000_000_000
+# Safety cap only: the token budget should end the run (the paper's W=3
+# take-home run needed ~39 h for 1B tokens).
+hours = 120
+
+[advisor]
+prompt_file = "prompts/advisor.md"
+
+[worker]
+prompt_file = "prompts/worker.md"
+
+# The paper's Claude Code take-home runs used a 20-minute worker timeout; all
+# other task/backend pairs use the profile default (30 minutes).
+[worker.claude]
+timeout_seconds = 1200
+
+[application]
+kind = "anthropic-performance-takehome-sealed"
+workspace = "original_performance_takehome"
+editable_files = ["perf_takehome.py"]
+readable_files = ["perf_takehome.py", "problem.py", "Readme.md"]
+# task.py replaces these sentinels with the sealed evaluator, run by the
+# manager outside every worker sandbox.
+evaluation_command = ["__SLA_SECURE_EVALUATOR__"]
+analysis_command = ["__SLA_SECURE_ANALYZER__", "{candidate}"]
+metric_pattern = '^metric_cycles:\s*([0-9]+)\s*$'
+metric_group = 1
+direction = "minimize"
+evaluation_timeout_seconds = 180
+worker_analysis_budget = 4
+worker_evaluation_budget = 2
+
+[application.environment]
+PYTHONDONTWRITEBYTECODE = "1"
+PYTHONHASHSEED = "0"

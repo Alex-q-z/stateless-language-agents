@@ -1,0 +1,41 @@
+# Fused Add + RMSNorm (SOL-ExecBench kernel #210) on a Modal B200.
+
+[run]
+# Paper protocol: W=3 workers, 3 local trials per worker per advisor epoch.
+# Override per run with --workers / --steps.
+workers = 3
+steps = 3
+iterations = 1000
+max_total_tokens = 500_000_000
+hours = 48
+
+[advisor]
+prompt_file = "prompts/advisor.md"
+
+[worker]
+prompt_file = "prompts/worker.md"
+
+[application]
+kind = "sol-execbench/add-rmsnorm"
+workspace = "workspace"
+editable_files = ["submission.py"]
+readable_files = ["submission.py"]
+evaluation_command = [
+  "uv",
+  "run",
+  "--extra",
+  "sol-execbench",
+  "python",
+  "evaluate.py",
+  "submission.py",
+  "-o",
+  "results.json",
+]
+# evaluate.py prints "SOL cost: X" = (1 - mean per-shape SOL score) * 1000.
+metric_pattern = '^SOL cost:\s*([0-9.]+)'
+metric_group = 1
+direction = "minimize"
+evaluation_timeout_seconds = 900
+
+[application.environment]
+PYTHONDONTWRITEBYTECODE = "1"

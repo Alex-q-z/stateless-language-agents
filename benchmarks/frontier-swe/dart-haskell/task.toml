@@ -1,0 +1,44 @@
+# Dart-to-Haskell: port dart_style to Haskell (Frontier-SWE).
+
+[run]
+# Paper protocol: W=3 workers, 3 local trials per worker per advisor epoch.
+# Override per run with --workers / --steps.
+workers = 3
+steps = 3
+iterations = 1000
+max_total_tokens = 700_000_000
+# Safety cap only: the token budget should end the run.
+hours = 96
+# Candidates start empty.
+blank_editables = true
+
+[advisor]
+prompt_file = "prompts/advisor.md"
+
+[worker]
+prompt_file = "prompts/worker.md"
+
+[application]
+kind = "frontier-swe/dart-style-haskell"
+workspace = "workspace"
+editable_files = ["candidate.bundle"]
+readable_files = ["candidate.bundle"]
+evaluation_command = [
+  "uv",
+  "run",
+  "--extra",
+  "frontier-swe",
+  "python",
+  "evaluate.py",
+  "candidate.bundle",
+  "--output",
+  "results.json",
+]
+metric_pattern = '^frontier_reward:\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)'
+metric_group = 1
+direction = "maximize"
+evaluation_timeout_seconds = 87000
+
+[application.environment]
+PYTHONDONTWRITEBYTECODE = "1"
+PYTHONHASHSEED = "0"

@@ -1,0 +1,31 @@
+# Frontier-CS 2 Structured-LWE (#210): recover witnesses for 200 public instances.
+
+[run]
+# Paper protocol: W=3 workers, 3 local trials per worker per advisor epoch.
+# Override per run with --workers / --steps.
+workers = 3
+steps = 3
+iterations = 5000
+max_total_tokens = 200_000_000
+hours = 720
+
+[advisor]
+prompt_file = "prompts/advisor.md"
+
+[worker]
+prompt_file = "prompts/worker.md"
+
+[application]
+kind = "frontier-cs/lwe-structured-recovery"
+workspace = "workspace"
+editable_files = ["solution.json"]
+readable_files = ["solution.json", "problem.md", "add_solution.py"]
+evaluation_command = ["python3", "evaluate.py", "solution.json"]
+metric_pattern = '^score:\s*([0-9.eE+-]+)'
+metric_group = 1
+direction = "maximize"
+evaluation_timeout_seconds = 300
+
+[application.environment]
+PYTHONDONTWRITEBYTECODE = "1"
+PYTHONHASHSEED = "0"

@@ -1,0 +1,53 @@
+# Reviewed Claude Code CLI profile for SLA (Opus 4.8, high effort).
+#
+# The advisor has no tools and runs behind the stream-json audit wrapper.
+# Workers get a normal local coding surface; sla.agents.claude wraps the whole
+# worker process tree in an external Landlock + seccomp boundary before
+# --dangerously-skip-permissions takes effect.
+# sla/agents/claude.py validates these commands before every run.
+
+[advisor]
+command = [
+  "__PYTHON__",
+  "__REPO_ROOT__/sla/agents/claude_stream_audit_exec.py",
+  "--",
+  "claude",
+  "--print",
+  "--model", "claude-opus-4-8",
+  "--effort", "high",
+  "--tools", "",
+  "--disable-slash-commands",
+  "--no-session-persistence",
+  "--strict-mcp-config",
+  "--setting-sources", "",
+  "--permission-mode", "dontAsk",
+  "--no-chrome",
+  "--safe-mode",
+  "--output-format", "stream-json",
+  "--verbose",
+]
+timeout_seconds = 1800
+
+[worker]
+command = [
+  "claude",
+  "--print",
+  "--model", "claude-opus-4-8",
+  "--effort", "high",
+  # The worker has a normal local coding surface, while the SLA manager wraps
+  # the complete process tree in Landlock+seccomp before this bypass is used.
+  "--tools", "Bash,Edit,Glob,Grep,Read,Write",
+  "--disable-slash-commands",
+  "--no-session-persistence",
+  "--strict-mcp-config",
+  "--setting-sources", "",
+  "--dangerously-skip-permissions",
+  "--no-chrome",
+  "--safe-mode",
+  "--output-format", "stream-json",
+  "--verbose",
+]
+timeout_seconds = 1800
+
+[worker.environment]
+SLA_REQUIRE_NATIVE_LANDLOCK = "1"

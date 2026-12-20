@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stateless-language-agents"
+version = "0.1.0"
+description = "SLA native CLI experiments for the Anthropic take-home, Frontier-SWE, Frontier-CS, and SOL-ExecBench"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+frontier-swe = ["modal>=1.4.0"]
+sol-execbench = ["modal>=1.4.0"]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools]
+packages = ["sla", "sla.agents"]
+
+[tool.setuptools.package-data]
+sla = ["landlock_exec.c"]

@@ -1,0 +1,8 @@
+[buildkit]
+host = "unix:///run/buildkit/buildkitd.sock"
+
+[containerd]
+socket = "/run/containerd/containerd.sock"
+namespace = "pumpkin"
+
+[providers.local.containerd]
